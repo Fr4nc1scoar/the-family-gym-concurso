@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel de Concurso y Ruleta | The Family Gym</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#04081F">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="admin-page">
+
+  <div class="bg-scene"></div>
+  <div class="particles" aria-hidden="true">
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- LOGIN OVERLAY -->
+  <div id="login-overlay" class="login-overlay">
+    <div class="glass-card login-card">
+      <div class="logo-wrap">
+        <div class="logo-glow"></div>
+        <img src="assets/logo-navidad.jpg" alt="The Family Gym" class="logo-img">
+      </div>
+      <h1 class="card-title" style="justify-content: center; margin-bottom: 4px;">Panel Admin</h1>
+      <p class="card-subtitle" style="margin-bottom: 18px;">
+        Acceso exclusivo para gestionar participantes, respuestas y la ruleta de desempate.
+      </p>
+      <form id="admin-login-form" class="form-stack">
+        <div class="form-group" style="text-align: left;">
+          <label for="admin-password" class="form-label">Contraseña de Administrador</label>
+          <div class="input-wrap">
+            <i class="fa-solid fa-lock"></i>
+            <input type="password" id="admin-password" class="form-input" placeholder="Ingresa la contraseña" autocomplete="current-password" required>
+          </div>
+        </div>
+        <div id="login-error" class="inline-alert error hidden" role="alert">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="login-error-text">Contraseña incorrecta.</span>
+        </div>
+        <button type="submit" id="btn-admin-login" class="btn btn-primary btn-block">
+          <i class="fa-solid fa-right-to-bracket"></i>
+          <span>Ingresar al Panel</span>
+        </button>
+        <a href="index.html" class="footer-admin-link" style="justify-content: center; margin-top: 6px;">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Volver al cuestionario público</span>
+        </a>
+      </form>
+    </div>
+  </div>
+
+  <!-- PANEL PRINCIPAL -->
+  <main id="admin-app" class="page-wrapper hidden">
+    <div class="admin-container">
+
+      <!-- TOPBAR -->
+      <header class="admin-topbar">
+        <div class="admin-brand">
+          <img src="assets/logo-navidad.jpg" alt="The Family Gym" class="admin-brand-logo">
+          <div>
+            <h1 class="admin-brand-title">Panel de Concurso</h1>
+            <div class="admin-brand-sub">
+              <span>The Family Gym · 1 Mes Gratis</span>
+              <span id="connection-badge" class="status-pill local">
+                <i class="fa-solid fa-hard-drive"></i>
+                <span>Modo Local</span>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="admin-controls">
+          <button type="button" id="btn-toggle-open" class="contest-toggle-btn open" title="Cambiar si el cuestionario acepta nuevas respuestas">
+            <span class="dot"></span>
+            <span id="toggle-open-text">Concurso Abierto</span>
+          </button>
+          <a href="index.html" class="btn btn-secondary btn-sm" target="_blank" rel="noopener">
+            <i class="fa-solid fa-up-right-from-square"></i>
+            <span>Ver Cuestionario</span>
+          </a>
+          <button type="button" id="btn-admin-logout" class="btn btn-secondary btn-sm" title="Cerrar sesión">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Salir</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- ALERTA DE MODO LOCAL (si Firestore no está accesible) -->
+      <div id="cloud-warning" class="inline-alert info hidden">
+        <i class="fa-solid fa-circle-info" style="margin-top: 2px;"></i>
+        <span id="cloud-warning-text">
+          Mostrando datos en <strong>Modo Local</strong> (este navegador). Revisa las reglas de Firestore para sincronizar en tiempo real entre todos los teléfonos.
+        </span>
+      </div>
+
+      <!-- KPI CARDS -->
+      <section class="kpi-grid" aria-label="Resumen del concurso">
+        <div class="kpi-card">
+          <span class="kpi-label">Total Participantes <i class="fa-solid fa-users"></i></span>
+          <span class="kpi-value" id="kpi-total">0</span>
+          <span class="kpi-note" id="kpi-total-note">Registros únicos</span>
+        </div>
+        <div class="kpi-card gold-accent">
+          <span class="kpi-label">Perfectos (4/4) <i class="fa-solid fa-trophy"></i></span>
+          <span class="kpi-value" id="kpi-perfect" style="color: var(--gold-light);">0</span>
+          <span class="kpi-note">Calificados para la ruleta</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">% Aciertos Perfectos <i class="fa-solid fa-chart-pie"></i></span>
+          <span class="kpi-value" id="kpi-rate">0%</span>
+          <span class="kpi-note">Sobre el total de respuestas</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Ganador Oficial <i class="fa-solid fa-crown"></i></span>
+          <span class="kpi-value winner-name" id="kpi-winner">Pendiente</span>
+          <span class="kpi-note" id="kpi-winner-note">Aún no se ha definido</span>
+        </div>
+      </section>
+
+      <!-- PESTAÑAS -->
+      <nav class="admin-tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="participants" role="tab" aria-selected="true">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Participantes y Respuestas</span>
+          <span class="tab-badge" id="tab-badge-total">0</span>
+        </button>
+        <button type="button" class="tab-btn" data-tab="roulette" role="tab" aria-selected="false">
+          <i class="fa-solid fa-dharmachakra"></i>
+          <span>🎰 Ruleta de Desempate</span>
+          <span class="tab-badge" id="tab-badge-finalists">0</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: PARTICIPANTES -->
+      <section id="tab-participants" class="glass-card" role="tabpanel">
+        <div class="toolbar">
+          <div class="filter-pills">
+            <button type="button" class="filter-pill active" data-filter="all">Todos (<span id="count-all">0</span>)</button>
+            <button type="button" class="filter-pill" data-filter="perfect">🏆 Perfectos 4/4 (<span id="count-perfect">0</span>)</button>
+            <button type="button" class="filter-pill" data-filter="partial">Con errores &lt;4/4 (<span id="count-partial">0</span>)</button>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="search" id="search-input" placeholder="Buscar nombre, cédula, IG...">
+            </div>
+            <button type="button" id="btn-export-csv" class="btn btn-secondary btn-sm">
+              <i class="fa-solid fa-file-csv"></i>
+              <span>Exportar CSV</span>
+            </button>
+            <button type="button" id="btn-refresh" class="btn btn-secondary btn-sm" title="Actualizar lista">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+            <div class="tools-dropdown">
+              <button type="button" id="btn-tools-toggle" class="btn btn-secondary btn-sm" title="Herramientas de prueba">
+                <i class="fa-solid fa-flask"></i>
+                <span>Pruebas</span>
+                <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem;"></i>
+              </button>
+              <div id="tools-menu" class="tools-menu hidden">
+                <button type="button" id="btn-add-samples">
+                  <i class="fa-solid fa-vial-circle-check" style="color: var(--gold);"></i>
+                  <span>Agregar 6 participantes de prueba</span>
+                </button>
+                <button type="button" id="btn-clear-samples" class="danger-item">
+                  <i class="fa-solid fa-broom"></i>
+                  <span>Borrar datos de prueba</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="participants-container">
+          <div class="empty-state">
+            <i class="fa-solid fa-users-slash"></i>
+            <h3>Aún no hay participantes</h3>
+            <p>Cuando alguien responda el cuestionario aparecerá aquí al instante.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: RULETA DE DESEMPATE -->
+      <section id="tab-roulette" class="hidden" role="tabpanel">
+        <div class="roulette-layout">
+
+          <!-- ESCENARIO DE LA RULETA -->
+          <div class="glass-card wheel-stage">
+            <div class="wheel-header">
+              <div style="text-align: left;">
+                <h2 class="card-title" style="margin-bottom: 2px;">
+                  <i class="fa-solid fa-crown" style="color: var(--gold);"></i>
+                  Ruleta de Desempate
+                </h2>
+                <p class="card-subtitle" style="margin-bottom: 0;">
+                  Participan automáticamente quienes acertaron las <strong>4/4 preguntas</strong>.
+                </p>
+              </div>
+              <button type="button" id="btn-mute" class="btn btn-secondary btn-sm" title="Activar/silenciar sonido">
+                <i class="fa-solid fa-volume-high" id="mute-icon"></i>
+                <span id="mute-label">Sonido ON</span>
+              </button>
+            </div>
+
+            <!-- Estado: 0 finalistas -->
+            <div id="roulette-empty" class="empty-state hidden" style="width: 100%;">
+              <i class="fa-solid fa-dharmachakra"></i>
+              <h3>Sin finalistas todavía</h3>
+              <p>Necesitas al menos 2 participantes con puntaje perfecto (4/4) para girar la ruleta.</p>
+              <button type="button" id="btn-roulette-add-samples" class="btn btn-secondary btn-sm" style="margin-top: 8px;">
+                <i class="fa-solid fa-flask"></i>
+                <span>Cargar participantes de prueba</span>
+              </button>
+            </div>
+
+            <!-- Estado: 1 finalista (ganador directo) -->
+            <div id="roulette-single" class="direct-winner-card hidden">
+              <div class="winner-trophy">🏆</div>
+              <h3 style="font-family: var(--font-display); font-size: 1.7rem; text-transform: uppercase;">¡Ganador Directo!</h3>
+              <p style="color: var(--muted); max-width: 380px;">
+                Solo hay <strong>1 participante activo</strong> con las 4 respuestas correctas. No hace falta desempatar.
+              </p>
+              <div class="winner-display-name" id="single-winner-name">—</div>
+              <div id="single-winner-meta" style="color: var(--muted); font-size: 0.9rem;">—</div>
+              <button type="button" id="btn-announce-single" class="btn btn-primary" style="margin-top: 8px;">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>Anunciar y Confirmar Ganador</span>
+              </button>
+            </div>
+
+            <!-- Estado: 2+ finalistas (ruleta activa) -->
+            <div id="roulette-wheel-area" class="hidden" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 20px;">
+              <div class="wheel-frame">
+                <div class="wheel-outer-ring"></div>
+                <div class="wheel-pointer" id="wheel-pointer"></div>
+                <canvas id="roulette-canvas"></canvas>
+              </div>
+              <button type="button" id="btn-spin-wheel" class="btn btn-festive wheel-spin-btn">
+                <i class="fa-solid fa-play"></i>
+                <span>¡Girar Ruleta!</span>
+              </button>
+              <p class="form-hint" id="wheel-status-hint">
+                Selección aleatoria justa generada con <code>crypto.getRandomValues</code>.
+              </p>
+            </div>
+          </div>
+
+          <!-- SIDEBAR DE FINALISTAS -->
+          <aside class="glass-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px;">
+              <h3 class="card-title" style="font-size: 1.35rem; margin-bottom: 0;">
+                Finalistas (<span id="active-finalists-count">0</span>)
+              </h3>
+              <button type="button" id="btn-copy-finalists" class="btn btn-secondary btn-sm">
+                <i class="fa-regular fa-copy"></i>
+                <span>Copiar</span>
+              </button>
+            </div>
+            <p class="form-hint" style="margin-bottom: 12px;">
+              Desmarca temporalmente a alguien si deseas excluirlo de este giro sin borrar su registro.
+            </p>
+
+            <div id="finalists-list" class="finalists-list"></div>
+
+            <!-- Ganador Oficial Guardado -->
+            <div id="official-winner-box" class="official-winner-box hidden">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 0.76rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold);">
+                  👑 Ganador Oficial Registrado
+                </span>
+                <button type="button" id="btn-clear-winner" class="btn btn-danger btn-sm" style="padding: 4px 8px; font-size: 0.7rem;">
+                  Limpiar
+                </button>
+              </div>
+              <div id="official-winner-name" style="font-family: var(--font-display); font-size: 1.65rem; font-weight: 900; color: var(--white);">—</div>
+              <div id="official-winner-details" style="font-size: 0.8rem; color: #e2e8f0;">—</div>
+              <a id="official-winner-wa" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm" style="margin-top: 4px;">
+                <i class="fa-brands fa-whatsapp"></i>
+                <span>Felicitar por WhatsApp</span>
+              </a>
+            </div>
+
+            <!-- Historial de giros -->
+            <div id="draw-history-section" class="hidden" style="margin-top: 16px;">
+              <h4 style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);">
+                Historial de Sorteos
+              </h4>
+              <div id="draw-history-list" class="history-list"></div>
+            </div>
+          </aside>
+
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- MODAL DE CELEBRACIÓN DE GANADOR -->
+  <div id="winner-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-winner-name">
+    <div class="glass-card modal-card">
+      <div class="winner-trophy">🏆</div>
+      <div class="festive-ribbon" style="margin-bottom: 8px;">
+        <span>🎉 ¡Tenemos Ganador! · 1 Mes Gratis 🎉</span>
+      </div>
+      <div id="modal-winner-name" class="winner-display-name">—</div>
+      <div class="receipt-box">
+        <div class="receipt-row">
+          <span class="r-label">Cédula</span>
+          <span class="r-val" id="modal-winner-cedula">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="r-label">WhatsApp</span>
+          <span class="r-val" id="modal-winner-phone">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="r-label">Instagram</span>
+          <span class="r-val" id="modal-winner-ig">—</span>
+        </div>
+        <div class="receipt-row">
+          <span class="r-label">Código</span>
+          <span class="r-val receipt-code" id="modal-winner-code">—</span>
+        </div>
+      </div>
+
+      <div class="winner-actions-grid">
+        <button type="button" id="btn-modal-confirm" class="btn btn-primary">
+          <i class="fa-solid fa-crown"></i>
+          <span>Confirmar Ganador</span>
+        </button>
+        <a id="btn-modal-whatsapp" href="#" target="_blank" rel="noopener" class="btn btn-whatsapp">
+          <i class="fa-brands fa-whatsapp"></i>
+          <span>Felicitar por WA</span>
+        </a>
+        <button type="button" id="btn-modal-respin" class="btn btn-secondary">
+          <i class="fa-solid fa-rotate-right"></i>
+          <span>Girar de nuevo</span>
+        </button>
+        <button type="button" id="btn-modal-exclude" class="btn btn-danger">
+          <i class="fa-solid fa-user-minus"></i>
+          <span>Sacar y seguir</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Firebase SDKs (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <!-- Configuración, ruleta y panel admin -->
+  <script src="js/config.js"></script>
+  <script src="js/roulette.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

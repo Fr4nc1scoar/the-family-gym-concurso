@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Concurso: Gana 1 Mes Gratis | The Family Gym</title>
+  <meta name="description" content="Participa en el cuestionario oficial de The Family Gym, responde correctamente las 4 preguntas y participa por 1 mes de entrenamiento gratis.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Concurso: Gana 1 Mes Gratis | The Family Gym">
+  <meta property="og:description" content="Responde las 4 preguntas sobre The Family Gym y participa en el sorteo por 1 mes gratis.">
+  <meta property="og:image" content="assets/og-preview.jpg">
+  <meta name="theme-color" content="#04081F">
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="apple-touch-icon" href="assets/logo-navidad.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <div class="bg-scene"></div>
+  <div class="particles" aria-hidden="true">
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div><div class="particle"></div><div class="particle"></div>
+    <div class="particle"></div>
+  </div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="page-wrapper">
+    <div class="contest-container">
+
+      <!-- HEADER CON LOGO FESTIVO -->
+      <header class="contest-header">
+        <div class="logo-wrap">
+          <div class="logo-glow"></div>
+          <img src="assets/logo-navidad.jpg" alt="Logo The Family Gym" class="logo-img">
+        </div>
+        <div class="festive-ribbon">
+          <span>🎄 Concurso Especial · Gana 1 Mes Gratis 🏆</span>
+        </div>
+        <h1 class="gym-name">The Family Gym</h1>
+        <p class="gym-tagline">Haz la diferencia</p>
+        <p class="contest-lead">
+          Demuestra qué tanto conoces nuestra historia. Responde las <strong>4 preguntas</strong> correctamente y entra al sorteo oficial por <strong>1 mes gratis</strong>.
+        </p>
+      </header>
+
+      <!-- ESTADO: CARGANDO -->
+      <section id="view-loading" class="glass-card">
+        <div class="loading-box">
+          <div class="spinner light" style="width: 30px; height: 30px; border-width: 3px;"></div>
+          <span>Preparando el concurso...</span>
+        </div>
+      </section>
+
+      <!-- ESTADO: CONCURSO CERRADO -->
+      <section id="view-closed" class="glass-card hidden">
+        <div class="status-hero">
+          <div class="status-icon-circle red">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <h2 class="card-title" style="justify-content: center;">Concurso Cerrado</h2>
+          <p class="card-subtitle" style="margin-bottom: 8px;">
+            En este momento no estamos recibiendo nuevas respuestas. ¡Mantente atento a nuestras redes sociales para conocer al ganador y próximos sorteos!
+          </p>
+          <div class="social-cta-row">
+            <a href="https://www.instagram.com/thefamilygym.mgta/" target="_blank" rel="noopener" class="btn btn-primary">
+              <i class="fa-brands fa-instagram"></i> Ver Instagram
+            </a>
+            <a href="https://wa.me/584248940623?text=Hola%20The%20Family%20Gym%2C%20quisiera%20informaci%C3%B3n%20sobre%20el%20concurso%20%F0%9F%92%AA" target="_blank" rel="noopener" class="btn btn-whatsapp">
+              <i class="fa-brands fa-whatsapp"></i> WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ESTADO: YA PARTICIPASTE (BLOQUEO POR DISPOSITIVO) -->
+      <section id="view-already" class="glass-card hidden">
+        <div class="status-hero">
+          <div class="status-icon-circle gold">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+          <h2 class="card-title" style="justify-content: center;">¡Ya participaste!</h2>
+          <p class="card-subtitle" style="margin-bottom: 4px;">
+            Este dispositivo ya registró una participación en el concurso. Recuerda que solo se permite <strong>una participación por persona</strong>.
+          </p>
+          <div class="receipt-box">
+            <div class="receipt-row">
+              <span class="r-label">Participante</span>
+              <span class="r-val" id="locked-name">—</span>
+            </div>
+            <div class="receipt-row">
+              <span class="r-label">Cédula</span>
+              <span class="r-val" id="locked-cedula">—</span>
+            </div>
+            <div class="receipt-row">
+              <span class="r-label">Código</span>
+              <span class="r-val receipt-code" id="locked-code">—</span>
+            </div>
+            <div class="receipt-row">
+              <span class="r-label">Registrado</span>
+              <span class="r-val" id="locked-date">—</span>
+            </div>
+          </div>
+          <p class="form-hint" style="margin-top: 2px;">
+            ¡Mucho éxito! Anunciaremos al ganador en <strong>@thefamilygym.mgta</strong>.
+          </p>
+          <div class="social-cta-row">
+            <a href="https://www.instagram.com/thefamilygym.mgta/" target="_blank" rel="noopener" class="btn btn-primary">
+              <i class="fa-brands fa-instagram"></i> Seguir en IG
+            </a>
+            <a href="https://wa.me/584248940623?text=Hola%20The%20Family%20Gym%2C%20ya%20particip%C3%A9%20en%20el%20concurso%20%F0%9F%8F%86" target="_blank" rel="noopener" class="btn btn-whatsapp">
+              <i class="fa-brands fa-whatsapp"></i> Escribirnos
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASO 1: DATOS DEL PARTICIPANTE -->
+      <section id="view-register" class="glass-card hidden">
+        <h2 class="card-title">
+          <i class="fa-solid fa-id-card" style="color: var(--gold);"></i>
+          Tus Datos
+        </h2>
+        <p class="card-subtitle">
+          Ingresa tus datos reales para validar tu participación y contactarte si resultas ganador.
+        </p>
+
+        <div class="rule-banner">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Solo se permite <strong>1 participación por persona y dispositivo</strong>.</span>
+        </div>
+
+        <form id="register-form" class="form-stack" novalidate>
+          <div class="form-group">
+            <label for="input-name" class="form-label">
+              <span>Nombre y Apellido <span class="req">*</span></span>
+            </label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-user"></i>
+              <input type="text" id="input-name" class="form-input" placeholder="Ej: María Pérez" maxlength="80" autocomplete="name" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="input-cedula" class="form-label">
+              <span>Cédula de Identidad <span class="req">*</span></span>
+            </label>
+            <div class="input-wrap">
+              <i class="fa-solid fa-address-card"></i>
+              <input type="text" id="input-cedula" class="form-input" placeholder="Ej: V-25123456" maxlength="16" inputmode="text" required>
+            </div>
+            <span class="form-hint">Se utiliza para verificar que cada persona participe una sola vez.</span>
+          </div>
+
+          <div class="form-group">
+            <label for="input-phone" class="form-label">
+              <span>WhatsApp / Teléfono <span class="req">*</span></span>
+            </label>
+            <div class="input-wrap">
+              <i class="fa-brands fa-whatsapp"></i>
+              <input type="tel" id="input-phone" class="form-input" placeholder="Ej: 0424-1234567" maxlength="18" autocomplete="tel" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="input-instagram" class="form-label">
+              <span>Instagram</span>
+              <span class="opt">(Opcional)</span>
+            </label>
+            <div class="input-wrap">
+              <i class="fa-brands fa-instagram"></i>
+              <input type="text" id="input-instagram" class="form-input" placeholder="Ej: @tuusuario" maxlength="40" autocomplete="off">
+            </div>
+          </div>
+
+          <div id="register-error" class="inline-alert error hidden" role="alert">
+            <i class="fa-solid fa-circle-exclamation" style="margin-top: 2px;"></i>
+            <span id="register-error-text"></span>
+          </div>
+
+          <button type="submit" id="btn-start-quiz" class="btn btn-primary btn-block" style="margin-top: 6px;">
+            <span>Comenzar Cuestionario</span>
+            <i class="fa-solid fa-arrow-right"></i>
+          </button>
+        </form>
+      </section>
+
+      <!-- PASO 2: CUESTIONARIO (4 PREGUNTAS) -->
+      <section id="view-quiz" class="glass-card hidden">
+        <div class="quiz-progress-head">
+          <span class="step-tag" id="quiz-step-label">Pregunta 1 de 4</span>
+          <span class="step-cat" id="quiz-category-label">Nuestra Historia</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="quiz-progress-fill"></div>
+        </div>
+
+        <div id="question-stage" class="question-stage">
+          <h2 class="question-text" id="question-text"></h2>
+          <div class="options-list" id="options-list" role="radiogroup"></div>
+        </div>
+
+        <div id="quiz-error" class="inline-alert error hidden" role="alert" style="margin-bottom: 14px;">
+          <i class="fa-solid fa-circle-exclamation" style="margin-top: 2px;"></i>
+          <span id="quiz-error-text"></span>
+        </div>
+
+        <div class="quiz-actions">
+          <button type="button" id="btn-prev" class="btn btn-secondary">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Anterior</span>
+          </button>
+          <button type="button" id="btn-next" class="btn btn-primary">
+            <span id="btn-next-label">Siguiente</span>
+            <i class="fa-solid fa-arrow-right" id="btn-next-icon"></i>
+          </button>
+        </div>
+
+        <div class="quiz-dots" id="quiz-dots" aria-hidden="true"></div>
+      </section>
+
+      <!-- PASO 3: CONFIRMACIÓN (NO REVELA PUNTAJE NI RESPUESTAS) -->
+      <section id="view-done" class="glass-card hidden">
+        <div class="status-hero">
+          <div class="status-icon-circle green">
+            <i class="fa-solid fa-check"></i>
+          </div>
+          <h2 class="card-title" style="justify-content: center;">¡Respuestas Enviadas!</h2>
+          <p class="card-subtitle" style="margin-bottom: 4px;">
+            ¡Gracias por participar en <strong>The Family Gym</strong>! Tu registro fue guardado correctamente.
+          </p>
+
+          <div class="receipt-box">
+            <div class="receipt-row">
+              <span class="r-label">Participante</span>
+              <span class="r-val" id="done-name">—</span>
+            </div>
+            <div class="receipt-row">
+              <span class="r-label">Cédula</span>
+              <span class="r-val" id="done-cedula">—</span>
+            </div>
+            <div class="receipt-row">
+              <span class="r-label">Código de Participación</span>
+              <span class="r-val receipt-code" id="done-code">—</span>
+            </div>
+            <div class="receipt-row">
+              <span class="r-label">Fecha y Hora</span>
+              <span class="r-val" id="done-date">—</span>
+            </div>
+          </div>
+
+          <div class="inline-alert info" style="text-align: left; width: 100%;">
+            <i class="fa-solid fa-trophy" style="margin-top: 2px;"></i>
+            <span>
+              Quienes respondan correctamente las <strong>4 preguntas</strong> entrarán al sorteo final por <strong>1 mes gratis</strong>. Sigue atento a <strong>@thefamilygym.mgta</strong>.
+            </span>
+          </div>
+
+          <div class="social-cta-row">
+            <a href="https://www.instagram.com/thefamilygym.mgta/" target="_blank" rel="noopener" class="btn btn-primary">
+              <i class="fa-brands fa-instagram"></i> @thefamilygym.mgta
+            </a>
+            <a href="https://wa.me/584248940623?text=Hola%20The%20Family%20Gym%2C%20acabo%20de%20participar%20en%20el%20concurso%20por%201%20mes%20gratis%20%F0%9F%8E%89" target="_blank" rel="noopener" class="btn btn-whatsapp">
+              <i class="fa-brands fa-whatsapp"></i> WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- FOOTER -->
+      <footer class="site-footer">
+        <span>📍 Calle Antonio Díaz, Pampatar, Isla de Margarita</span>
+        <span>© The Family Gym · Haz la Diferencia</span>
+        <a href="admin.html" class="footer-admin-link">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Panel Admin</span>
+        </a>
+      </footer>
+
+    </div>
+  </main>
+
+  <!-- Firebase SDKs (compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <!-- Configuración y lógica del cuestionario -->
+  <script src="js/config.js"></script>
+  <script src="js/quiz.js"></script>
+</body>
+</html>
